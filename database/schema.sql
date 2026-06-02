@@ -5,12 +5,7 @@
 --   Usuarios, CategoriasImpacto, Tecnologias
 --
 -- The script is idempotent: every object uses an IF NOT EXISTS guard, so
--- re-running it against an existing database completes without error
--- (Requirements 3.11, 3.12 / Property 9).
---
--- Referential integrity is enforced with two foreign keys using
--- ON DELETE RESTRICT, which blocks deleting a category or user still
--- referenced by a technology (Requirement 3.4, 3.10 / Property 6).
+-- re-running it against an existing database completes without error.
 -- =============================================================================
 
 CREATE DATABASE IF NOT EXISTS spacetechcatalog
@@ -20,7 +15,7 @@ CREATE DATABASE IF NOT EXISTS spacetechcatalog
 USE spacetechcatalog;
 
 -- -----------------------------------------------------------------------------
--- Table: Usuarios (Requirement 3.2)
+-- Table: Usuarios
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS Usuarios (
     Id        INT          NOT NULL AUTO_INCREMENT,
@@ -34,7 +29,7 @@ CREATE TABLE IF NOT EXISTS Usuarios (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
--- Table: CategoriasImpacto (Requirement 3.3)
+-- Table: CategoriasImpacto
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS CategoriasImpacto (
     Id        INT          NOT NULL AUTO_INCREMENT,
@@ -45,7 +40,7 @@ CREATE TABLE IF NOT EXISTS CategoriasImpacto (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
--- Table: Tecnologias (Requirement 3.4)
+-- Table: Tecnologias
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS Tecnologias (
     Id                        INT          NOT NULL AUTO_INCREMENT,

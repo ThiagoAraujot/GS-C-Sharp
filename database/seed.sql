@@ -1,39 +1,19 @@
 -- =============================================================================
 -- SpaceTech Catalog - Database Seed
 -- =============================================================================
--- Seeds demonstration data for the `spacetechcatalog` database:
---   - >= 10 CategoriasImpacto (impact sectors)
---   - >= 10 Usuarios (at least one Administrador and one Pesquisador)
---   - >= 10 Tecnologias, including the 10 mandatory demonstration technologies
---
+-- Seeds demonstration data for the `spacetechcatalog` database.
 -- Run AFTER database/schema.sql.
 --
--- -----------------------------------------------------------------------------
--- PASSWORD / BCrypt NOTE (Requirements 3.5, 4 / Property 1)
--- -----------------------------------------------------------------------------
--- Every Usuarios.SenhaHash below is a REAL BCrypt hash (60 chars, `$2a$`
--- prefix, work factor 11) generated with the BCrypt.Net-Next library and
--- self-verified with BCrypt.Verify. Plaintext is NEVER stored.
+-- Senha de acesso de todos os usuarios de exemplo:  Senha123!
+-- (cada SenhaHash e um hash BCrypt real de 60 caracteres, work factor 11.)
 --
---   *** Every seed user logs in with the password:  Senha123!  ***
---
--- Each row uses a distinct genuine hash (BCrypt salts every hash), so the
--- same plaintext maps to a different 60-char string per user. You can log in
--- with any seeded email and the password above to verify authentication.
---
--- -----------------------------------------------------------------------------
--- IDEMPOTENCY NOTE (Requirements 3.11, 3.12 / Property 9)
--- -----------------------------------------------------------------------------
--- This script assumes an EMPTY set of seed tables (a freshly created database
--- via schema.sql). To make re-runs safe it clears the three tables first, in
--- FK-safe order, before inserting. The explicit Id values and FK references
--- below are therefore deterministic regardless of prior AUTO_INCREMENT state.
+-- O script limpa as tabelas em ordem segura de chave estrangeira antes de
+-- inserir, de modo que pode ser reexecutado sem violar FKs nem gerar emails
+-- duplicados.
 -- =============================================================================
 
 USE spacetechcatalog;
 
--- Clear existing seed data in FK-safe order so the script can be re-run
--- without violating foreign keys or producing duplicate-email errors.
 SET FOREIGN_KEY_CHECKS = 0;
 DELETE FROM Tecnologias;
 DELETE FROM CategoriasImpacto;
@@ -44,9 +24,7 @@ ALTER TABLE Usuarios           AUTO_INCREMENT = 1;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- -----------------------------------------------------------------------------
--- CategoriasImpacto  (Requirements 3.7)
--- 12 impact sectors, each with Nome (NOT NULL), Descricao, and Icone.
--- Explicit Ids 1..12 so Tecnologias can reference them deterministically.
+-- CategoriasImpacto
 -- -----------------------------------------------------------------------------
 INSERT INTO CategoriasImpacto (Id, Nome, Descricao, Icone) VALUES
     (1,  'Saúde',         'Tecnologias espaciais aplicadas à medicina, diagnóstico e bem-estar.',          'bi-heart-pulse'),
@@ -63,10 +41,7 @@ INSERT INTO CategoriasImpacto (Id, Nome, Descricao, Icone) VALUES
     (12, 'Exploração',    'Robótica, instrumentação e tecnologias de exploração planetária.',              'bi-rocket-takeoff');
 
 -- -----------------------------------------------------------------------------
--- Usuarios  (Requirements 3.5, 3.6)
--- 12 users with UNIQUE emails. Perfil is "Administrador" or "Pesquisador".
--- Each SenhaHash is a REAL 60-char BCrypt hash of "Senha123!" (work factor 11).
--- Explicit Ids 1..12 so Tecnologias.CriadoPorUsuarioId can reference them.
+-- Usuarios
 -- -----------------------------------------------------------------------------
 INSERT INTO Usuarios (Id, Nome, Email, SenhaHash, Perfil) VALUES
     (1,  'Ana Lima',          'ana.lima@spacetech.com',       '$2a$11$mZleoIsNUdHjF1okNg7IoO6HVZgEIhQHllDdYn2laeiKl3JIX/hM.', 'Administrador'),
@@ -83,10 +58,7 @@ INSERT INTO Usuarios (Id, Nome, Email, SenhaHash, Perfil) VALUES
     (12, 'Lucas Fernandes',   'lucas.fernandes@spacetech.com','$2a$11$jAh8/nDS8a2yZwUvw9gygeGdFaUjRVbHRWS3lW6uql8tnnn4OdReC', 'Pesquisador');
 
 -- -----------------------------------------------------------------------------
--- Tecnologias  (Requirements 3.8, 3.9, 3.10 / Property 6)
--- 12 technologies. The first 10 are the MANDATORY demonstration technologies,
--- each with a non-empty MissaoEspacialRelacionada, a valid CategoriaImpactoId
--- (1..12) and a valid CriadoPorUsuarioId (1..12). Descricao is NOT NULL.
+-- Tecnologias
 -- -----------------------------------------------------------------------------
 INSERT INTO Tecnologias
     (Id, Nome, Descricao, AnoOrigem, MissaoEspacialRelacionada, ImagemUrl, CategoriaImpactoId, CriadoPorUsuarioId) VALUES
