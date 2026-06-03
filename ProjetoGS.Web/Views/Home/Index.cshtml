@@ -1,8 +1,152 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model ProjetoGS.Web.Models.ViewModels.StatsVm
+@{
+    ViewData["Title"] = "Dashboard";
+    var hasError = ViewBag.ErrorMessage != null;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Dashboard</h1>
+        <p class="text-muted mb-0">Tecnologias derivadas da exploração espacial e seu impacto na Terra.</p>
+    </div>
 </div>
+
+@if (hasError || Model == null)
+{
+    @* Stats_Endpoint failed or timed out: error indication, no stale data (Requirement 12.9). *@
+    <div class="alert alert-danger" role="alert">
+        @(ViewBag.ErrorMessage ?? "Não foi possível carregar as estatísticas do catálogo no momento. Tente novamente.")
+    </div>
+}
+else
+{
+    var stats = Model!;
+    @* Three metric cards bound to the totals (Requirement 12.2). On an empty catalog the
+       cards show 0 (Requirement 12.10) since the totals are already 0. *@
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card text-bg-primary h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="display-5 fw-bold mb-0">@stats.TotalTecnologias</h2>
+                    <p class="card-text mb-0">Total de Tecnologias</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card text-bg-success h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="display-5 fw-bold mb-0">@stats.TotalMissoesMapeadas</h2>
+                    <p class="card-text mb-0">Total de Missões Mapeadas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card text-bg-info h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="display-5 fw-bold mb-0">@stats.TotalSetoresBeneficiados</h2>
+                    <p class="card-text mb-0">Total de Setores Beneficiados</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (stats.TotalTecnologias == 0)
+    {
+        @* Empty-state indication in place of the chart and the table (Requirement 12.10). *@
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-muted py-5">
+                <h2 class="h5 mb-2">Catálogo vazio</h2>
+                <p class="mb-0">Ainda não há tecnologias cadastradas. Cadastre a primeira tecnologia para visualizar as estatísticas por setor e os últimos registros.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        @* Per-sector chart using Bootstrap 5 progress bars — categoria, total, and
+           percentual rounded to one decimal place (Requirement 12.3). *@
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Tecnologias por Setor</h2>
+            </div>
+            <div class="card-body">
+                @foreach (var categoria in stats.TecnologiasPorCategoria)
+                {
+                    var percentualTexto = categoria.Percentual.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+                    var larguraBarra = categoria.Percentual.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-semibold">@categoria.Categoria</span>
+                            <span class="text-muted">@categoria.Total @(categoria.Total == 1 ? "tecnologia" : "tecnologias") — @percentualTexto%</span>
+                        </div>
+                        <div class="progress" role="progressbar"
+                             aria-label="@categoria.Categoria"
+                             aria-valuenow="@larguraBarra" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar" style="width: @larguraBarra%">@percentualTexto%</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Responsive latest-registrations table — up to 10 rows (Requirements 12.4, 12.5). *@
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Últimos Cadastros</h2>
+            </div>
+            <div class="card-body">
+                @if (!stats.UltimosCadastros.Any())
+                {
+                    <div class="text-center text-muted py-4">
+                        Nenhum registro recente para exibir.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nome</th>
+                                    <th scope="col">Categoria</th>
+                                    <th scope="col">Missão Relacionada</th>
+                                    <th scope="col">Data de Cadastro</th>
+                                    <th scope="col" class="text-end">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cadastro in stats.UltimosCadastros)
+                                {
+                                    <tr>
+                                        <td>@cadastro.Nome</td>
+                                        <td>@(string.IsNullOrWhiteSpace(cadastro.Categoria) ? "-" : cadastro.Categoria)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(cadastro.Missao) ? "-" : cadastro.Missao)</td>
+                                        <td>@cadastro.CriadoEm.ToString("dd/MM/yyyy")</td>
+                                        <td class="text-end">
+                                            @if (User.Identity?.IsAuthenticated ?? false)
+                                            {
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    @* Ver Detalhes + Editar shown to all authenticated users (Requirement 12.6). *@
+                                                    <a asp-controller="Tecnologias" asp-action="Details" asp-route-id="@cadastro.Id" class="btn btn-outline-secondary">Ver Detalhes</a>
+                                                    <a asp-controller="Tecnologias" asp-action="Edit" asp-route-id="@cadastro.Id" class="btn btn-outline-primary">Editar</a>
+                                                    @* Deletar only for Administrador (Requirements 12.7, 12.8). *@
+                                                    @if (User.IsInRole("Administrador"))
+                                                    {
+                                                        <a asp-controller="Tecnologias" asp-action="Delete" asp-route-id="@cadastro.Id" class="btn btn-outline-danger">Deletar</a>
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
