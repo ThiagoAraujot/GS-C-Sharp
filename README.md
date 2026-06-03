@@ -8,11 +8,8 @@ Projeto acadêmico da disciplina de Desenvolvimento C# (FIAP — turma 3ESPS).
 
 | Nome | RM |
 |---|---|
-| Diana Letícia de Souza Inocencio | RM553562 |
-| João Viktor Carvalho de Souza | RM552613 |
 | Lucas Reis Diniz | RM552838 |
 | Thiago Araujo Vieira | RM553477 |
-| Victor Augusto Pereira dos Santos | RM553518 |
 | Vitor de Moura Nascimento | RM553806 |
 
 ## Visão geral da arquitetura
