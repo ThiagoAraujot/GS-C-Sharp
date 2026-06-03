@@ -13,4 +13,10 @@
     <PackageReference Include="Aspire.Hosting.AppHost" Version="13.4.0" />
   </ItemGroup>
 
+  <!-- Project references so the generated Projects.* types exist for AddProject<T>. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ProjetoGS.ApiService\ProjetoGS.ApiService.csproj" />
+    <ProjectReference Include="..\ProjetoGS.Web\ProjetoGS.Web.csproj" />
+  </ItemGroup>
+
 </Project>
