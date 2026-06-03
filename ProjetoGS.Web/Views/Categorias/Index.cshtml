@@ -1,0 +1,64 @@
+@model IEnumerable<ProjetoGS.Web.Models.ViewModels.CategoriaVm>
+@{
+    ViewData["Title"] = "Categorias";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Categorias</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Nova Categoria
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+}
+
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">@ViewBag.ErrorMessage</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info" role="alert">
+        Nenhuma categoria cadastrada.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Ícone</th>
+                    <th scope="col" class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var categoria in Model)
+                {
+                    <tr>
+                        <td>@categoria.Nome</td>
+                        <td>@(string.IsNullOrWhiteSpace(categoria.Descricao) ? "-" : categoria.Descricao)</td>
+                        <td>@(string.IsNullOrWhiteSpace(categoria.Icone) ? "-" : categoria.Icone)</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a asp-action="Edit" asp-route-id="@categoria.Id" class="btn btn-outline-primary">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@categoria.Id" class="btn btn-outline-danger">Deletar</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
