@@ -1,0 +1,44 @@
+@model ProjetoGS.Web.Models.ViewModels.TecnologiaVm
+@{
+    ViewData["Title"] = "Detalhes da Tecnologia";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Detalhes da Tecnologia</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h4 card-title">@Model.Nome</h2>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImagemUrl))
+        {
+            <img src="@Model.ImagemUrl" alt="@Model.Nome" class="img-fluid rounded mb-3" style="max-height: 280px;" />
+        }
+
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Categoria de Impacto</dt>
+            <dd class="col-sm-9">@(Model.CategoriaImpacto?.Nome ?? $"#{Model.CategoriaImpactoId}")</dd>
+
+            <dt class="col-sm-3">Descrição</dt>
+            <dd class="col-sm-9">@Model.Descricao</dd>
+
+            <dt class="col-sm-3">Ano de Origem</dt>
+            <dd class="col-sm-9">@(Model.AnoOrigem?.ToString() ?? "-")</dd>
+
+            <dt class="col-sm-3">Missão Espacial Relacionada</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.MissaoEspacialRelacionada) ? "-" : Model.MissaoEspacialRelacionada)</dd>
+
+            <dt class="col-sm-3">Data de Cadastro</dt>
+            <dd class="col-sm-9">@Model.CriadoEm.ToString("dd/MM/yyyy HH:mm")</dd>
+        </dl>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Deletar</a>
+        }
+    </div>
+</div>

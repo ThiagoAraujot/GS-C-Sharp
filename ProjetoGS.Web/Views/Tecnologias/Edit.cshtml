@@ -1,0 +1,70 @@
+@model ProjetoGS.Web.Models.ViewModels.TecnologiaFormVm
+@{
+    ViewData["Title"] = "Editar Tecnologia";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Editar Tecnologia</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CriadoPorUsuarioId" />
+
+            <div class="mb-3">
+                <label asp-for="Nome" class="form-label"></label>
+                <input asp-for="Nome" class="form-control" />
+                <span asp-validation-for="Nome" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descricao" class="form-label"></label>
+                <textarea asp-for="Descricao" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Descricao" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CategoriaImpactoId" class="form-label"></label>
+                <select asp-for="CategoriaImpactoId" class="form-select"
+                        asp-items="@(new SelectList(Model.Categorias, nameof(ProjetoGS.Web.Models.ViewModels.CategoriaVm.Id), nameof(ProjetoGS.Web.Models.ViewModels.CategoriaVm.Nome)))">
+                    <option value="">-- Selecione uma categoria --</option>
+                </select>
+                <span asp-validation-for="CategoriaImpactoId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="AnoOrigem" class="form-label"></label>
+                    <input asp-for="AnoOrigem" class="form-control" />
+                    <span asp-validation-for="AnoOrigem" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-8 mb-3">
+                    <label asp-for="MissaoEspacialRelacionada" class="form-label"></label>
+                    <input asp-for="MissaoEspacialRelacionada" class="form-control" />
+                    <span asp-validation-for="MissaoEspacialRelacionada" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ImagemUrl" class="form-label"></label>
+                <input asp-for="ImagemUrl" class="form-control" />
+                <span asp-validation-for="ImagemUrl" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
